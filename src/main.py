@@ -17,7 +17,9 @@ os.system("clear")
 print(f"launch from {path}")
 user_name = getpass.getuser()
 
-model_config = open(f"{path}/model.cfg", 'r')
+ollama = subprocess.Popen(["ollama", "serve"],stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+model_config = open(f"{path}/config/model.cfg", 'r')
 model_name = model_config.readline().strip()
 
 
@@ -33,10 +35,10 @@ if model_name.startswith("model="):
     	print(f"The {enter_model} is written in {path}/model.txt")
 model_config.close()    	  	
 
-ollama = subprocess.Popen(["ollama", "serve"],stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-with open(f"{path}/config.cfg", "r", encoding="utf-8") as config:
+
+with open(f"{path}/config/config.cfg", "r", encoding="utf-8") as config:
     lines = config.readlines()
     active_flags = {
         line.strip() for line in config
@@ -120,18 +122,7 @@ def auth(args):
         print("Cancelled.")
 
 def command_list(args):
-    print(rf""" commands:
-    /help
-    /clear
-    /auth
-    /auth_status
-    /save [name]
-    /model [name]
-    /file [path]
-    /copy
-    /status
-    /exit
-    """)
+    print(table)
 
 def auth_status(args):
     key = state["api_key"]
