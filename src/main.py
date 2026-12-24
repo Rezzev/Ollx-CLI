@@ -39,56 +39,17 @@ model_config.close()
 
 
 with open(f"{path}/config/config.cfg", "r", encoding="utf-8") as config:
-    lines = config.readlines()
     active_flags = {
         line.strip() for line in config
         if line.strip() and not line.strip().startswith("#")
     }
 
-config_logo = any("show_logo" in line for line in lines)
-config_commands = any("show_commands" in line for line in lines)
-config_logs = any("show_logs" in line for line in lines)
-config_ollama_exit = any("ollama_exit" in line for line in lines)
+config_logo = "show_logo" in active_flags
+config_commands = "show_commands" in active_flags
+config_logs = "show_logs" in active_flags
+config_ollama_exit = "ollama_exit" in active_flags
+config_clear_exit = "clear_exit" in active_flags
 
-
-if config_logs == True:
-    print(f"Show logs:{config_logs}")
-    time.sleep(0.2)
-    print(f"Show commands:{config_commands}")
-    time.sleep(0.2)
-    print(f"Show logo:{config_logo}")
-    time.sleep(0.2)
-    print(f"Exit from ollama:{config_ollama_exit}")
-
-
-if config_logo == True:
-    GREEN = "\033[32m"
-    RESET = "\033[30m"
-    print(fr"""
-▄█▀▀▀█▄ ██  ██                ▄█▀▀▀█▄ ██      ▀▀██▀▀
-██   ██ ██  ██  ▀█▄ ▄█▀ ▄▄▄▄▄ ██      ██        ██
-██   ██ ██  ██   ▄█▀█▄  ▀▀▀▀▀ ██      ██        ██
-▀█▄▄▄█▀ ▀█▄ ▀█▄ ▀▀   ▀▀       ▀█▄▄▄█▀ ██▄▄▄▄▄ ▄▄██▄▄
-    """)
-if config_commands == True:
-    table = PrettyTable()
-    table.field_names = ["commands", "for what"]
-    table.add_rows(
-        [
-            ["/help", "command list"],
-            ["/clear", "screen cleaning"],
-            ["/save [name]", "save history in json"],
-            ["/model [name]", "change model"],
-            ["/file [path]", "Add file to context"],
-            ["copy", "copy in copiboard"],
-            ["status", "overall status"],
-            ["/exit", "exit from program"]
-        ]
-    )
-    print(table)
-
-else:
-    print("For show commands - /help")
 state = {
     "model": model,
     "base_url": "http://localhost:11434",
@@ -99,6 +60,7 @@ def clear(args):
     os.system("clear")
     state["history"] = [state["history"][0]]
     print("Chat and screen cleared.")
+    time.sleep(1)
     os.system("clear")
 
 def exit_chat(args):
@@ -111,9 +73,27 @@ def exit_chat(args):
         print("Ollama was not stopped")
     time.sleep(1.5)
     print("Exit!")
-    sys.exit()
+    if config_clear_exit == True:
+        clear(args)
+        sys.exit()
+    else:
+        sys.exit()
 
-def command_list(args):
+def command_list(args=None):
+    table = PrettyTable()
+    table.field_names = ["commands", "for what"]
+    table.add_rows(
+        [
+            ["/help", "command list"],
+            ["/clear", "screen cleaning"],
+            ["/save [name]", "save history in json"],
+            ["/model [name]", "change model"],
+            ["/file [path]", "Add file to context"],
+            ["/copy", "copy in copiboard"],
+            ["/status", "overall status"],
+            ["/exit", "exit from program"]
+        ]
+    )
     print(table)
 
 def save_chat(args):
@@ -192,7 +172,7 @@ def ask_ai(prompt: str):
 
     try:
         with urllib.request.urlopen(req) as resp:
-            print(f"{model}: ", end="", flush=True)
+            print(f"{state['model']}: ", end="", flush=True)
             for line in resp:
                 if not line:
                     continue
@@ -213,6 +193,31 @@ def ask_ai(prompt: str):
         print("\n[Interrupted]\n")
         if full_reply:
             state["history"].append({"role": "assistant", "content": full_reply})
+
+if config_logs == True:
+    print(f"Show logs:{config_logs}")
+    time.sleep(0.2)
+    print(f"Show commands:{config_commands}")
+    time.sleep(0.2)
+    print(f"Show logo:{config_logo}")
+    time.sleep(0.2)
+    print(f"Exit from ollama:{config_ollama_exit}")
+
+
+if config_logo == True:
+    GREEN = "\033[32m"
+    RESET = "\033[30m"
+    print(fr"""
+▄█▀▀▀█▄ ██  ██                ▄█▀▀▀█▄ ██      ▀▀██▀▀
+██   ██ ██  ██  ▀█▄ ▄█▀ ▄▄▄▄▄ ██      ██        ██
+██   ██ ██  ██   ▄█▀█▄  ▀▀▀▀▀ ██      ██        ██
+▀█▄▄▄█▀ ▀█▄ ▀█▄ ▀▀   ▀▀       ▀█▄▄▄█▀ ██▄▄▄▄▄ ▄▄██▄▄
+    """)
+if config_commands == True:
+	command_list()
+
+else:
+    print("For show commands - /help")
 
 
 commands = {
