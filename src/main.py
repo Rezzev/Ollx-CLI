@@ -77,8 +77,6 @@ if config_commands == True:
         [
             ["/help", "command list"],
             ["/clear", "screen cleaning"],
-            ["/auth", "authification"],
-            ["/auth_status", "authentication status"],
             ["/save [name]", "save history in json"],
             ["/model [name]", "change model"],
             ["/file [path]", "Add file to context"],
@@ -93,7 +91,6 @@ else:
     print("For show commands - /help")
 state = {
     "model": model,
-    "api_key": os.getenv("OPENAI_API_KEY", "ollama"),
     "base_url": "http://localhost:11434",
     "history": [{"role": "system", "content": "Ты полезный CLI-ассистент."}],
 }
@@ -116,25 +113,8 @@ def exit_chat(args):
     print("Exit!")
     sys.exit()
 
-def auth(args):
-    key = getpass.getpass("Enter API key (hidden): ").strip()
-    if key:
-        state["api_key"] = key
-        print("API key updated for current session.")
-    else:
-        print("Cancelled.")
-
 def command_list(args):
     print(table)
-
-def auth_status(args):
-    key = state["api_key"]
-    if key == "ollama":
-        print(f"Auth: Local mode (no key needed) -> {state['base_url']}")
-    else:
-        masked = f"{key[:4]}...{key[-4:]}" if len(key) > 8 else "***"
-        print(f"Auth: Key set ({masked}) -> {state['base_url']}")
-
 
 def save_chat(args):
     filename = args[0] if args else "chat_history.json"
@@ -239,8 +219,6 @@ commands = {
     "/clear": clear,
     "/exit": exit_chat,
     "/help": command_list,
-    "/auth": auth,
-    "/auth_status": auth_status,
     "/save": save_chat,
     "/model": change_model,
     "/file": add_file,
