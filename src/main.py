@@ -14,7 +14,6 @@ from prettytable import PrettyTable
 
 path = file_path = Path(__file__).resolve().parent
 os.system("clear")
-print(f"launch from {path}")
 user_name = getpass.getuser()
 
 ollama = subprocess.Popen(["ollama", "serve"],stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -32,7 +31,8 @@ if model_name.startswith("model="):
     	file = open(f"{path}/config/model.cfg", 'w')
     	file.write(f"model={enter_model}")
     	file.close()
-    	print(f"The {enter_model} is written in {path}/model/model.cfg")
+    	print(f"The {enter_model} is written in {path}/config/model.cfg")
+    	model = enter_model
 model_config.close()    	  	
 
 
@@ -66,9 +66,7 @@ def clear(args):
 def exit_chat(args):
     print("Stopping the Ollama...")
     if config_ollama_exit == True:
-        res = subprocess.run(["sudo", "service", "ollama", "stop"], capture_output=True)
-        if res.returncode != 0:
-            subprocess.run(["sudo", "pkill", "-f", "ollama"], capture_output=True)
+        ollama.terminate()
     else:
         print("Ollama was not stopped")
     time.sleep(1.5)
@@ -185,7 +183,9 @@ def ask_ai(prompt: str):
                     break
             print("\n")
             state["history"].append({"role": "assistant", "content": full_reply})
-
+    except urllib.error.HTTPEerror as e:
+        print(f"\n[Error] {e.code}: {e.read().decode(errors='replace')}\n")
+        state["history"].pop()
     except urllib.error.URLError:
         print("\n[Error] Ollama is not running. Start it with 'ollama serve'.\n")
         state["history"].pop()
@@ -195,9 +195,13 @@ def ask_ai(prompt: str):
             state["history"].append({"role": "assistant", "content": full_reply})
 
 if config_logs == True:
+    print(f"Lauch from {path}")
+    time.sleep(0.5)
     print(f"Show logs:{config_logs}")
     time.sleep(0.2)
     print(f"Show commands:{config_commands}")
+    time.sleep(0.2)
+    print(f"Clearing the screen upon exit:{config_clear_exit}")
     time.sleep(0.2)
     print(f"Show logo:{config_logo}")
     time.sleep(0.2)
