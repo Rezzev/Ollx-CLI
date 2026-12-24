@@ -9,7 +9,6 @@ import time
 import getpass
 import pyperclip
 import subprocess
-import getpass
 from prettytable import PrettyTable
 
 path = file_path = Path(__file__).resolve().parent
@@ -50,11 +49,18 @@ config_logs = "show_logs" in active_flags
 config_ollama_exit = "ollama_exit" in active_flags
 config_clear_exit = "clear_exit" in active_flags
 
+with open(f"{path}/config/prompt.cfg", "r", encoding="utf-8") as prompt:
+    prompt = "".join(
+        line for line in prompt
+        if not line.strip().startswith("#")
+    )
+
 state = {
     "model": model,
     "base_url": "http://localhost:11434",
-    "history": [{"role": "system", "content": "Ты полезный CLI-ассистент."}],
+    "history": [{"role": "system", f"content": prompt}],
 }
+
 
 def clear(args):
     os.system("clear")
@@ -183,7 +189,7 @@ def ask_ai(prompt: str):
                     break
             print("\n")
             state["history"].append({"role": "assistant", "content": full_reply})
-    except urllib.error.HTTPEerror as e:
+    except urllib.error.HTTPError as e:
         print(f"\n[Error] {e.code}: {e.read().decode(errors='replace')}\n")
         state["history"].pop()
     except urllib.error.URLError:
@@ -209,8 +215,6 @@ if config_logs == True:
 
 
 if config_logo == True:
-    GREEN = "\033[32m"
-    RESET = "\033[30m"
     print(fr"""
 ▄█▀▀▀█▄ ██  ██                ▄█▀▀▀█▄ ██      ▀▀██▀▀
 ██   ██ ██  ██  ▀█▄ ▄█▀ ▄▄▄▄▄ ██      ██        ██
