@@ -29,10 +29,10 @@ if model_name.startswith("model="):
     if model == "":
     	subprocess.run(["ollama list"], shell=True)
     	enter_model = str(input("Enter model name: "))
-    	file = open(f"{path}/model.cfg", 'w')
+    	file = open(f"{path}/config/model.cfg", 'w')
     	file.write(f"model={enter_model}")
     	file.close()
-    	print(f"The {enter_model} is written in {path}/model.txt")
+    	print(f"The {enter_model} is written in {path}/model/model.cfg")
 model_config.close()    	  	
 
 
@@ -53,8 +53,11 @@ config_ollama_exit = any("ollama_exit" in line for line in lines)
 
 if config_logs == True:
     print(f"Show logs:{config_logs}")
+    time.sleep(0.2)
     print(f"Show commands:{config_commands}")
+    time.sleep(0.2)
     print(f"Show logo:{config_logo}")
+    time.sleep(0.2)
     print(f"Exit from ollama:{config_ollama_exit}")
 
 
@@ -96,10 +99,10 @@ state = {
 }
 
 def clear(args):
-    os.system("cls" if os.name == "nt" else "clear")
+    os.system("clear")
     state["history"] = [state["history"][0]]
     print("Chat and screen cleared.")
-
+    os.system("clear")
 
 def exit_chat(args):
     print("Stopping the Ollama...")
